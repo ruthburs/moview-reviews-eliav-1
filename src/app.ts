@@ -3,7 +3,9 @@ import express, { type Express } from 'express';
 import helmet from 'helmet';
 import mongoose from 'mongoose';
 import morgan from 'morgan';
+import swaggerUi from 'swagger-ui-express';
 import type { Container } from './container';
+import { createOpenApiDocument } from './docs/openapi';
 import { errorHandler, notFoundHandler } from './middlewares/error-handler';
 import { apiRoutes } from './routes';
 
@@ -28,6 +30,12 @@ export function createApp(container: Container, { authRateLimit = 20 }: AppOptio
       database: connected ? 'connected' : 'disconnected',
     });
   });
+
+  const openApiDocument = createOpenApiDocument();
+  app.get('/api-docs.json', (_req, res) => {
+    res.json(openApiDocument);
+  });
+  app.use('/api-docs', swaggerUi.serve, swaggerUi.setup(openApiDocument));
 
   app.use('/api/v1', apiRoutes(container, authRateLimit));
 
