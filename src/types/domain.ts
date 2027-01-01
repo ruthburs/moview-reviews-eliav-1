@@ -40,6 +40,12 @@ export interface Movie extends MovieData, Entity {
   reviewCount: number;
 }
 
+export const MOVIE_SORT_FIELDS = ['createdAt', 'title', 'releaseYear', 'averageRating', 'reviewCount'] as const;
+export type MovieSortField = (typeof MOVIE_SORT_FIELDS)[number];
+
+export const REVIEW_SORT_FIELDS = ['createdAt', 'rating'] as const;
+export type ReviewSortField = (typeof REVIEW_SORT_FIELDS)[number];
+
 export interface ReviewData {
   rating: number;
   text: string;
