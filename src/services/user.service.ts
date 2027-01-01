@@ -3,11 +3,13 @@ import type { UserRepository } from '../repositories/user.repository';
 import type { Actor, Page, PageRequest, Role, User } from '../types/domain';
 import type { Credentials } from './auth.service';
 import type { PasswordHasher } from './password-hasher';
+import type { ReviewService } from './review.service';
 
 export class UserService {
   constructor(
     private readonly users: UserRepository,
     private readonly hasher: PasswordHasher,
+    private readonly reviews: ReviewService,
   ) {}
 
   list(page: PageRequest): Promise<Page<User>> {
@@ -31,6 +33,7 @@ export class UserService {
     this.assertSelfOrAdmin(actor, id);
     await this.assertNotLastAdmin(await this.getExisting(id));
     await this.users.delete(id);
+    await this.reviews.deleteAllByAuthor(id);
   }
 
   /** Creates the first admin. Does nothing, and returns false, if an admin already exists. */

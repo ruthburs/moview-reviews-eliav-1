@@ -1,9 +1,13 @@
 import { NotFoundError } from '../errors/app-error';
 import type { MovieRepository, MovieSearch } from '../repositories/movie.repository';
+import type { ReviewRepository } from '../repositories/review.repository';
 import type { Movie, MovieData, Page } from '../types/domain';
 
 export class MovieService {
-  constructor(private readonly movies: MovieRepository) {}
+  constructor(
+    private readonly movies: MovieRepository,
+    private readonly reviews: ReviewRepository,
+  ) {}
 
   create(data: MovieData): Promise<Movie> {
     return this.movies.create(data);
@@ -27,5 +31,6 @@ export class MovieService {
 
   async delete(id: string): Promise<void> {
     if (!(await this.movies.delete(id))) throw new NotFoundError('Movie');
+    await this.reviews.deleteByMovie(id);
   }
 }
